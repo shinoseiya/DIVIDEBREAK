@@ -79,7 +79,7 @@ function home() {
 function results() {
   endAt=0;
   $('finalScore').textContent=game.score.toLocaleString('ja-JP');
-  const stats={'ハイスコア（'+modes[mode].label+'）':best[mode],'到達レベル':game.level,'撃破数':game.kills,
+  const stats={['ハイスコア（'+modes[mode].label+'）']:best[mode],'到達レベル':game.level,'撃破数':game.kills,
     '正答率':accuracy(game),'最大コンボ':game.bestCombo,'平均回答時間':average(game)};
   $('resultStats').replaceChildren(...Object.entries(stats).map(([name,value])=>{
     const box=document.createElement('div'),term=document.createElement('dt'),desc=document.createElement('dd');

@@ -1,5 +1,5 @@
 const prefix='divide-break-';
-const cacheName=prefix+'v1';
+const cacheName=prefix+'v2';
 const files=['./','./index.html','./css/style.css','./manifest.webmanifest',
   './js/main.js','./js/game.js','./js/config.js','./js/field.js','./js/question-generator.js',
   './js/learning-record.js','./js/audio.js','./assets/icons/icon-192.png','./assets/icons/icon-512.png'];

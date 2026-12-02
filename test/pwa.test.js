@@ -29,7 +29,7 @@ test('Service Workerのキャッシュ更新、オフライン配信とフォー
   runInNewContext(await readFile(new URL('service-worker.js',root),'utf8'),{
     self:{addEventListener:(event,fn)=>handlers.set(event,fn),registration:{scope:root.href},
       skipWaiting:async()=>{},clients:{claim:async()=>{claimed=true;}}},
-    caches:{open:async()=>cache,keys:async()=>['divide-break-old','another-app','divide-break-v1'],
+    caches:{open:async()=>cache,keys:async()=>['divide-break-old','another-app','divide-break-v2'],
       delete:async key=>deleted.push(key)},
     fetch:async()=>{throw Error('offline');},Response
   });
