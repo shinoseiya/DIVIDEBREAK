@@ -4,7 +4,7 @@ export const modes = {
   normal: { label:'中級', speed:43, max:4, gap:90 },
   hard: { label:'上級', speed:67, max:3, gap:83 }
 };
-export const rules = { line:440, spawn:454, lane:109, width:360, height:470, bulletSpeed:2900, penalty:0.5, levelEvery:8, lives:3 };
+export const rules = { entryMargin:12, entrySpeed:120, line:440, spawn:454, lane:109, width:360, height:470, bulletSpeed:2900, penalty:0.5, levelEvery:8, lives:3 };
 export const choices = Array.from({length:9}, (_,i)=>i+1);
 export const divisors = choices.slice(1);
 export function multiplier(combo) {

@@ -5,8 +5,7 @@ export class Game {
     Object.assign(this,{mode,learning,signal,settings:modes[mode],questions:new Questions(mode,learning,random),
       groups:[],time:0,score:0,combo:0,bestCombo:0,level:1,lives:rules.lives,kills:0,correct:0,wrong:0,
       samples:0,total:0,lockUntil:0,queue:[],shot:null,state:'playing'});
-    this.fill(rules.line-140+this.settings.gap/2);
-    this.activate();
+    this.fill(-rules.entryMargin);
   }
   fill(bottom=this.groups.at(-1)?.top ?? 0) {
     while(bottom> -rules.height) {
@@ -93,12 +92,13 @@ export class Game {
     const speed=this.settings.speed*(1+Math.min(this.level-1,24)*.13);
     let movement=dt*speed;
     if(!target) {
+      const approachSpeed=this.groups[0].enemies[0].active===undefined ? rules.entrySpeed : 470;
       let next=-Infinity;
       for(const group of this.groups) group.enemies.forEach((e,i)=>{
         const y=this.position(group,i);
         if(!e.removed && y<33) next=Math.max(next,y);
       });
-      movement=Math.min(dt*Math.max(470,speed),Math.max(movement,33-next+.01));
+      movement=Math.min(dt*Math.max(approachSpeed,speed),Math.max(movement,33-next+.01));
     }
     for(const group of this.groups) group.top+=movement;
     if(this.shot && target?.enemy===this.shot.enemy) {
