@@ -32,7 +32,7 @@ test('Service Workerのキャッシュ更新、オフライン配信とフォー
   runInNewContext(await readFile(new URL('service-worker.js',root),'utf8'),{
     self:{addEventListener:(event,fn)=>handlers.set(event,fn),registration:{scope},
       skipWaiting:async()=>{},clients:{claim:async()=>{claimed=true;}}},
-    caches:{open:async()=>cache,keys:async()=>['divide-break-old','another-app','divide-break-v5'],
+    caches:{open:async()=>cache,keys:async()=>['divide-break-old','another-app','divide-break-v6'],
       delete:async key=>deleted.push(key)},
     fetch:async()=>{throw Error('offline');},Response,Request,URL
   });
@@ -41,7 +41,8 @@ test('Service Workerのキャッシュ更新、オフライン配信とフォー
   };
   await run('install');
   assert.equal(entries.size,16);
-  assert.ok(entries.has(scope+'js/main.js?v=4'));
+  assert.ok(entries.has(scope+'js/main.js?v=6'));
+  assert.ok(entries.has(scope+'integration/adapter.js?v=6'));
   await run('activate');
   assert.deepEqual(deleted,['divide-break-old']);assert.equal(claimed,true);
   const navigate=async path=>{

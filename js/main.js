@@ -3,7 +3,7 @@ import {Game} from './game.js';
 import {Field} from './field.js';
 import {Sound} from './audio.js';
 import {Learning,empty,read,write,accuracy,average} from './learning-record.js';
-import { NakamaSession, receiptLines } from '../integration/adapter.js';
+import { NakamaSession, receiptLines, bbsOrigin } from '../integration/adapter.js?v=6';
 const link=new NakamaSession();
 const $=id=>document.getElementById(id);
 const field=new Field($('field')), sound=new Sound(), history=new Learning();
@@ -13,7 +13,6 @@ let mode=read('mode','normal');
 if(!modes[mode]) mode='normal';
 document.querySelector('input[value="'+mode+'"]').checked=true;
 let game, screen='title', previous=0, endAt=0, noticeTimer;
-let standaloneAfterLink=false;
 const launchMessages={
   ready:'なかまひろば連携中',
   starting:'なかまひろばと通信中…',
@@ -29,24 +28,29 @@ const reportMessages={
 function renderLaunch() {
   const {status}=link;
   const recovery=status==='invalid'||status==='startFailed';
-  const message=launchMessages[status] || (standaloneAfterLink?'通常プレイ（報酬対象外）':'');
+  const message=launchMessages[status] || (link.launchedFromBbs?'通常プレイ（報酬対象外）':'');
   $('linkLaunch').hidden=!message;
   $('linkLaunchStatus').textContent=message;
-  $('linkReopen').hidden=$('linkOffline').hidden=!recovery;
+  $('linkReopen').hidden=!(link.launchedFromBbs||recovery);
+  $('linkOffline').hidden=!recovery;
   $('start').disabled=recovery||status==='starting';
   $('history').disabled=$('settings').disabled=status==='starting';
 }
 function renderReport() {
   const {status,receipt}=link;
-  const message=reportMessages[status];
+  const linkedPage=link.launchedFromBbs;
+  const sending=status==='reporting';
+  const message=reportMessages[status] || (linkedPage?'通常プレイ（報酬対象外・結果送信なし）':'');
+  $('linkReturn').hidden=!linkedPage;
+  $('retry').disabled=$('resultHome').disabled=sending;
   $('linkResult').hidden=!message;
   $('linkResultStatus').textContent=message??'';
   $('linkRetry').hidden=status!=='retryable';
   $('linkResultDetails').replaceChildren(...(status==='recorded'?receiptLines(receipt):[]).map(line=>{
     const p=document.createElement('p');p.textContent=line;return p;
   }));
-  $('retry').textContent=message||standaloneAfterLink?'再挑戦（報酬対象外）':'再挑戦';
-  $('retry').classList.toggle('primary',!message);
+  $('retry').textContent=linkedPage?'再挑戦（報酬対象外）':'再挑戦';
+  $('retry').classList.toggle('primary',!linkedPage);
 }
 async function report(operation) {
   renderReport();
@@ -55,11 +59,13 @@ async function report(operation) {
 }
 function leaveLink() {
   if(link.status==='standalone') return;
-  standaloneAfterLink=true;
   link.abandon();
   renderLaunch();
 }
-function returnToBbs() {location.assign(link.returnUrl);}
+function returnToBbs() {
+  if(link.status==='reporting' && !window.confirm('学習結果を送信中です。今戻ると、結果が記録されないことがあります。なかまひろばに戻りますか？')) return;
+  location.assign(link.returnUrl ?? bbsOrigin+'/');
+}
 function notice(message) {
   $('notice').textContent=message;$('notice').hidden=false;
   clearTimeout(noticeTimer);
@@ -138,7 +144,7 @@ function results() {
     term.textContent=name;desc.textContent=value;box.append(term,desc);return box;
   }));
   renderReport();
-  open('result',$('linkResult').hidden?'retry':'linkReturn');
+  open('result',link.launchedFromBbs?'linkReturn':'retry');
 }
 function input(n,button) {
   if(screen!=='play'||!game?.input(n)) return;

@@ -31,6 +31,7 @@ export function resultData(game, milliseconds) {
 
 export class NakamaSession {
   #sdk;
+  #returnUrl = null;
   #now;
   #runningSince = null;
   #elapsed = 0;
@@ -40,13 +41,15 @@ export class NakamaSession {
     this.#now = now;
     try {
       this.#sdk = NakamaGame.init({gameCode, gameVersion, allowedBbsOrigins: [bbsOrigin]});
+      this.#returnUrl = this.#sdk.getReturnUrl();
       this.status = this.#sdk.isLinked ? 'ready' : 'standalone';
     } catch {
       this.status = 'invalid';
     }
   }
 
-  get returnUrl() { return this.#sdk?.getReturnUrl() ?? bbsOrigin + '/'; }
+  get launchedFromBbs() { return this.#returnUrl !== null; }
+  get returnUrl() { return this.#returnUrl; }
 
   async start() {
     if (this.status !== 'ready') return false;

@@ -79,7 +79,7 @@ test('通常起動は通信せず、不正なOriginや識別情報を拒否し�
     const invalid=new NakamaSession();
     assert.equal(invalid.status,'invalid');
     assert.deepEqual(trace.replaced,['/DIVIDEBREAK/']);
-    assert.equal(invalid.returnUrl,bbsOrigin+'/');
+    assert.equal(invalid.returnUrl,null);
     invalid.abandon();
     assert.equal(invalid.status,'standalone');
     assert.deepEqual(trace.requests,[]);

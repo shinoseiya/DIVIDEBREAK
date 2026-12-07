@@ -25,9 +25,10 @@
   </div></fieldset>
   <div id="linkLaunch" class="link-panel" hidden>
     <p id="linkLaunchStatus" role="status"></p>
-    <button type="button" id="linkReopen" hidden>なかまひろばに戻る</button>
+
     <button type="button" id="linkOffline" hidden>通常プレイを選ぶ（報酬対象外）</button>
   </div>
+  <button type="button" id="linkReopen" hidden>なかまひろばに戻る</button>
   <button class="primary" id="start">ゲームスタート <span aria-hidden="true">▶</span></button>
   <div class="row"><button id="history">学習履歴</button><button id="settings">設定</button></div>
 </section>
@@ -50,9 +51,9 @@
     <p id="linkResultStatus" role="status"></p>
     <div id="linkResultDetails"></div>
     <button type="button" id="linkRetry" hidden>学習結果を再送する</button>
-    <button type="button" id="linkReturn" class="primary">なかまひろばに戻る</button>
   </section>
-  <button id="retry" class="primary">再挑戦</button><button class="home">タイトルに戻る</button>
+  <button type="button" id="linkReturn" class="primary" hidden>なかまひろばに戻る</button>
+  <button id="retry" class="primary">再挑戦</button><button id="resultHome" class="home">タイトルに戻る</button>
 </section>
 <section id="analysis" class="screen menu" hidden><header class="page-head"><h2>学習履歴</h2><button class="home">戻る</button></header>
   <p>回答時間は、攻撃対象に切り替わってから最初の入力までのゲーム内反応時間です。</p>
@@ -67,6 +68,6 @@
 </section>
 <p id="notice" class="notice" role="status" hidden></p>
 </main>
-<script type="module" src="./js/main.js?v=4"></script>
+<script type="module" src="./js/main.js?v=6"></script>
 </body>
 </html>
