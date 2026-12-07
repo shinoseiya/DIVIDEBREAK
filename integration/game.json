@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "code": "divide-break",
+  "name": "DIVIDE BREAK",
+  "description": "割り算の答えを撃ってモンスターを倒すシューティングゲーム",
+  "icon": "👾",
+  "subject": "算数",
+  "grade": "小学生",
+  "difficulty": "初級・中級・上級",
+  "launch_url": "https://shinoseiya.github.io/DIVIDEBREAK/",
+  "game_version": "1.0.0",
+  "sdk_version": "1.0.0",
+  "recognized": true,
+  "criteria": {
+    "min_questions": 10,
+    "min_seconds": 10,
+    "min_correct": 10,
+    "min_completed_units": 10,
+    "require_full_course": false,
+    "allowed_modes": [
+      "survival"
+    ]
+  },
+  "sort_order": 20
+}

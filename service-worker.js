@@ -1,7 +1,8 @@
 const prefix='divide-break-';
-const cacheName=prefix+'v3';
+const cacheName=prefix+'v4';
 const files=['./','./index.html','./css/style.css','./manifest.webmanifest',
   './js/main.js','./js/game.js','./js/config.js','./js/field.js','./js/question-generator.js',
+  './integration/nakama-sdk.js','./integration/adapter.js','./integration/game.json',
   './js/learning-record.js','./js/audio.js','./assets/icons/icon-192.png','./assets/icons/icon-512.png'];
 self.addEventListener('install',event=>{
   event.waitUntil((async()=>{

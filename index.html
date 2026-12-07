@@ -23,6 +23,11 @@
     <label><input name="mode" type="radio" value="normal" checked><span>中級<small>標準</small></span></label>
     <label><input name="mode" type="radio" value="hard"><span>上級<small>スピード</small></span></label>
   </div></fieldset>
+  <div id="linkLaunch" class="link-panel" hidden>
+    <p id="linkLaunchStatus" role="status"></p>
+    <button type="button" id="linkReopen" hidden>なかまひろばに戻る</button>
+    <button type="button" id="linkOffline" hidden>通常プレイを選ぶ（報酬対象外）</button>
+  </div>
   <button class="primary" id="start">ゲームスタート <span aria-hidden="true">▶</span></button>
   <div class="row"><button id="history">学習履歴</button><button id="settings">設定</button></div>
 </section>
@@ -41,6 +46,12 @@
 <section id="result" class="screen menu" hidden><p class="kicker">GAME OVER</p><h2>プレイ結果</h2>
   <div class="result-score"><span>最終スコア</span><strong id="finalScore"></strong></div>
   <dl id="resultStats" class="result-stats"></dl>
+  <section id="linkResult" class="link-panel" aria-label="なかまひろば連携結果" hidden>
+    <p id="linkResultStatus" role="status"></p>
+    <div id="linkResultDetails"></div>
+    <button type="button" id="linkRetry" hidden>学習結果を再送する</button>
+    <button type="button" id="linkReturn" class="primary">なかまひろばに戻る</button>
+  </section>
   <button id="retry" class="primary">再挑戦</button><button class="home">タイトルに戻る</button>
 </section>
 <section id="analysis" class="screen menu" hidden><header class="page-head"><h2>学習履歴</h2><button class="home">戻る</button></header>

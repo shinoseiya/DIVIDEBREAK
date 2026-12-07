@@ -50,6 +50,9 @@ canvas{display:block;width:100%;height:100%}
 .pad button.flash,.pad button:active{background:#477767;color:white}
 .overlay{position:absolute;inset:0;display:grid;place-items:center;background:#070e19dc}
 .pause-card{display:grid;gap:10px;text-align:center;width:min(240px,90%)}
+.link-panel{display:grid;gap:8px;padding:12px;background:var(--panel);border:1px solid var(--border);border-radius:12px}
+.link-panel div p+p{margin-top:3px}
+.link-panel #linkLaunchStatus,.link-panel #linkResultStatus{font-weight:850;color:var(--mint)}
 .kicker{color:var(--mint);font-size:.8rem;letter-spacing:.17em;font-weight:900}
 .result-score{background:#14333b;border:1px solid #32615e;border-radius:14px;text-align:center;padding:15px;color:var(--mint)}
 .result-score strong{display:block;font-size:3rem;line-height:1.13}

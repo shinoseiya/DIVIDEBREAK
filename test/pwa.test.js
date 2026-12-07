@@ -29,7 +29,7 @@ test('Service Workerのキャッシュ更新、オフライン配信とフォー
   runInNewContext(await readFile(new URL('service-worker.js',root),'utf8'),{
     self:{addEventListener:(event,fn)=>handlers.set(event,fn),registration:{scope:root.href},
       skipWaiting:async()=>{},clients:{claim:async()=>{claimed=true;}}},
-    caches:{open:async()=>cache,keys:async()=>['divide-break-old','another-app','divide-break-v3'],
+    caches:{open:async()=>cache,keys:async()=>['divide-break-old','another-app','divide-break-v4'],
       delete:async key=>deleted.push(key)},
     fetch:async()=>{throw Error('offline');},Response
   });
@@ -37,7 +37,7 @@ test('Service Workerのキャッシュ更新、オフライン配信とフォー
     let pending;handlers.get(name)({waitUntil(promise){pending=promise;}});await pending;
   };
   await run('install');
-  assert.equal(entries.size,13);
+  assert.equal(entries.size,16);
   await run('activate');
   assert.deepEqual(deleted,['divide-break-old']);assert.equal(claimed,true);
   const navigate=async path=>{

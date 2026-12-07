@@ -3,6 +3,8 @@ import {Game} from './game.js';
 import {Field} from './field.js';
 import {Sound} from './audio.js';
 import {Learning,empty,read,write,accuracy,average} from './learning-record.js';
+import { NakamaSession, receiptLines } from '../integration/adapter.js';
+const link=new NakamaSession();
 const $=id=>document.getElementById(id);
 const field=new Field($('field')), sound=new Sound(), history=new Learning();
 const settings={sfx:true,bgm:false,vibration:false,...read('settings',{})};
@@ -11,6 +13,53 @@ let mode=read('mode','normal');
 if(!modes[mode]) mode='normal';
 document.querySelector('input[value="'+mode+'"]').checked=true;
 let game, screen='title', previous=0, endAt=0, noticeTimer;
+let standaloneAfterLink=false;
+const launchMessages={
+  ready:'なかまひろば連携中',
+  starting:'なかまひろばと通信中…',
+  invalid:'連携情報が無効です。なかまひろばから開き直してください。',
+  startFailed:'開始できませんでした。なかまひろばから開き直してください。'
+};
+const reportMessages={
+  reporting:'学習結果を送信中…',
+  recorded:'学習結果の送信完了',
+  retryable:'送信できませんでした。同じ学習結果を再送できます。',
+  reportFailed:'送信できませんでした。次の連携プレイは、なかまひろばから開き直してください。'
+};
+function renderLaunch() {
+  const {status}=link;
+  const recovery=status==='invalid'||status==='startFailed';
+  const message=launchMessages[status] || (standaloneAfterLink?'通常プレイ（報酬対象外）':'');
+  $('linkLaunch').hidden=!message;
+  $('linkLaunchStatus').textContent=message;
+  $('linkReopen').hidden=$('linkOffline').hidden=!recovery;
+  $('start').disabled=recovery||status==='starting';
+  $('history').disabled=$('settings').disabled=status==='starting';
+}
+function renderReport() {
+  const {status,receipt}=link;
+  const message=reportMessages[status];
+  $('linkResult').hidden=!message;
+  $('linkResultStatus').textContent=message??'';
+  $('linkRetry').hidden=status!=='retryable';
+  $('linkResultDetails').replaceChildren(...(status==='recorded'?receiptLines(receipt):[]).map(line=>{
+    const p=document.createElement('p');p.textContent=line;return p;
+  }));
+  $('retry').textContent=message||standaloneAfterLink?'再挑戦（報酬対象外）':'再挑戦';
+  $('retry').classList.toggle('primary',!message);
+}
+async function report(operation) {
+  renderReport();
+  await operation;
+  if(screen==='result') renderReport();
+}
+function leaveLink() {
+  if(link.status==='standalone') return;
+  standaloneAfterLink=true;
+  link.abandon();
+  renderLaunch();
+}
+function returnToBbs() {location.assign(link.returnUrl);}
 function notice(message) {
   $('notice').textContent=message;$('notice').hidden=false;
   clearTimeout(noticeTimer);
@@ -47,6 +96,8 @@ function signal(event,data) {
     best[mode]=Math.max(best[mode]??0,game.score);
     save('best',best);
     endAt=performance.now()+380;
+    const completion=link.finish(game);
+    if(completion) void report(completion);
   }
 }
 function start() {
@@ -57,11 +108,12 @@ function start() {
   $('overlay').hidden=true;
   feedback('いちばん下の敵をねらえ！');
   open('play','pause');hud();
+  link.resume();
   sound.setMusic(settings.bgm);
 }
 function pause() {
   if(game?.state!=='playing'||screen!=='play') return;
-  game.state='paused';sound.setMusic(false);
+  game.state='paused';link.pause();sound.setMusic(false);
   $('overlay').hidden=false;$('pad').inert=true;$('pause').disabled=true;
   $('resume').focus({preventScroll:true});
 }
@@ -70,11 +122,11 @@ function releasePause() {
 }
 function resume() {
   if(game?.state!=='paused') return;
-  sound.unlock();game.state='playing';
+  sound.unlock();game.state='playing';link.resume();
   releasePause();$('pause').focus({preventScroll:true});sound.setMusic(settings.bgm);
 }
 function home() {
-  sound.setMusic(false);game=null;releasePause();open('title','start');
+  leaveLink();sound.setMusic(false);game=null;releasePause();open('title','start');
 }
 function results() {
   endAt=0;
@@ -85,7 +137,8 @@ function results() {
     const box=document.createElement('div'),term=document.createElement('dt'),desc=document.createElement('dd');
     term.textContent=name;desc.textContent=value;box.append(term,desc);return box;
   }));
-  open('result','retry');
+  renderReport();
+  open('result',$('linkResult').hidden?'retry':'linkReturn');
 }
 function input(n,button) {
   if(screen!=='play'||!game?.input(n)) return;
@@ -106,9 +159,35 @@ document.addEventListener('keydown',e=>{
   }
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden) pause();});
-window.addEventListener('pagehide',pause);
-$('start').onclick=()=>{mode=document.querySelector('input[name="mode"]:checked').value;save('mode',mode);start();};
-$('retry').onclick=start;
+window.addEventListener('pagehide',()=>{
+  pause();
+  if(link.status==='starting') leaveLink();
+});
+$('start').onclick=async()=>{
+  if($('start').disabled) return;
+  mode=document.querySelector('input[name="mode"]:checked').value;
+  save('mode',mode);
+  if(link.status==='ready') {
+    sound.unlock();
+    const starting=link.start();
+    renderLaunch();
+    const started=await starting;
+    renderLaunch();
+    if(!started) {
+      if(link.status==='startFailed') $('linkReopen').focus();
+      return;
+    }
+    start();
+    if(document.hidden) pause();
+    return;
+  }
+  start();
+};
+$('retry').onclick=()=>{leaveLink();start();};
+$('linkReopen').onclick=$('linkReturn').onclick=returnToBbs;
+$('linkOffline').onclick=()=>{leaveLink();$('start').focus();};
+$('linkRetry').onclick=()=>{void report(link.send());};
+renderLaunch();
 $('pause').onclick=pause;$('resume').onclick=resume;$('quit').onclick=home;
 for(const el of document.querySelectorAll('.home')) el.onclick=home;
 $('history').onclick=()=>{renderAnalysis();open('analysis','filter');};
