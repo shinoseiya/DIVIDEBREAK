@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile,access} from 'node:fs/promises';
 import {runInNewContext} from 'node:vm';
 const root=new URL('../',import.meta.url);
+const scope='https://shinoseiya.github.io/DIVIDEBREAK/';
 test('マニフェストの起動設定とPNGアイコンの寸法',async()=>{
   const manifest=JSON.parse(await readFile(new URL('manifest.webmanifest',root),'utf8'));
   assert.equal(manifest.display,'standalone');
@@ -17,35 +18,38 @@ test('マニフェストの起動設定とPNGアイコンの寸法',async()=>{
 test('Service Workerのキャッシュ更新、オフライン配信とフォールバック',async()=>{
   const handlers=new Map(),entries=new Map(),deleted=[];
   const cache={
-    async addAll(paths) {
-      for(const path of paths) {
-        await access(new URL(path==='./'?'index.html':path,root));
-        entries.set(new URL(path,root).href,new Response(path));
+    async addAll(requests) {
+      for(const request of requests) {
+        assert.equal(request.cache,'reload');
+        const path=request.url.slice(scope.length);
+        await access(new URL(path===''?'index.html':path.split('?')[0],root));
+        entries.set(request.url,new Response(path));
       }
     },
-    async match(req) {return entries.get(new URL(typeof req==='string'?req:req.url,root).href)?.clone();}
+    async match(req) {return entries.get(new URL(typeof req==='string'?req:req.url,scope).href)?.clone();}
   };
   let claimed=false;
   runInNewContext(await readFile(new URL('service-worker.js',root),'utf8'),{
-    self:{addEventListener:(event,fn)=>handlers.set(event,fn),registration:{scope:root.href},
+    self:{addEventListener:(event,fn)=>handlers.set(event,fn),registration:{scope},
       skipWaiting:async()=>{},clients:{claim:async()=>{claimed=true;}}},
-    caches:{open:async()=>cache,keys:async()=>['divide-break-old','another-app','divide-break-v4'],
+    caches:{open:async()=>cache,keys:async()=>['divide-break-old','another-app','divide-break-v5'],
       delete:async key=>deleted.push(key)},
-    fetch:async()=>{throw Error('offline');},Response
+    fetch:async()=>{throw Error('offline');},Response,Request,URL
   });
   const run=async name=>{
     let pending;handlers.get(name)({waitUntil(promise){pending=promise;}});await pending;
   };
   await run('install');
   assert.equal(entries.size,16);
+  assert.ok(entries.has(scope+'js/main.js?v=4'));
   await run('activate');
   assert.deepEqual(deleted,['divide-break-old']);assert.equal(claimed,true);
   const navigate=async path=>{
     let pending;
-    handlers.get('fetch')({request:{method:'GET',mode:'navigate',url:new URL(path,root).href},
+    handlers.get('fetch')({request:{method:'GET',mode:'navigate',url:new URL(path,scope).href},
       respondWith(promise){pending=promise;}});
     return (await pending).text();
   };
-  assert.equal(await navigate('./'),'./');
-  assert.equal(await navigate('./missing'),'./index.html');
+  assert.equal(await navigate('./'),'');
+  assert.equal(await navigate('./missing'),'index.html');
 });

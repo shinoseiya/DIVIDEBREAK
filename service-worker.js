@@ -1,13 +1,13 @@
 const prefix='divide-break-';
-const cacheName=prefix+'v4';
-const files=['./','./index.html','./css/style.css','./manifest.webmanifest',
-  './js/main.js','./js/game.js','./js/config.js','./js/field.js','./js/question-generator.js',
+const cacheName=prefix+'v5';
+const files=['./','./index.html','./css/style.css?v=4','./manifest.webmanifest',
+  './js/main.js?v=4','./js/game.js','./js/config.js','./js/field.js','./js/question-generator.js',
   './integration/nakama-sdk.js','./integration/adapter.js','./integration/game.json',
   './js/learning-record.js','./js/audio.js','./assets/icons/icon-192.png','./assets/icons/icon-512.png'];
 self.addEventListener('install',event=>{
   event.waitUntil((async()=>{
     const cache=await caches.open(cacheName);
-    await cache.addAll(files);
+    await cache.addAll(files.map(path=>new Request(new URL(path,self.registration.scope),{cache:'reload'})));
     await self.skipWaiting();
   })());
 });
